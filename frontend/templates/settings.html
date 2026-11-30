@@ -266,16 +266,6 @@ input:checked + .slider:before {
                 <label for="secret_key">Secret Key:</label>
                 <input type="password" id="secret_key" name="secret_key" placeholder="Flask secret key for sessions">
             </div>
-            <div class="form-group">
-                <label for="require_authentication">Require User Authentication:</label>
-                <select id="require_authentication" name="require_authentication">
-                    <option value="false">Disabled - Open Access</option>
-                    <option value="true">Enabled - Login Required</option>
-                </select>
-                <div class="form-help">
-                    <small>When enabled, users must log in with username/password to access the system. Requires application restart to take effect.</small>
-                </div>
-            </div>
         </div>
 
         <div class="settings-section" id="uiPreferencesSection">
@@ -290,7 +280,7 @@ input:checked + .slider:before {
             </div>
         </div>
 
-        <div class="settings-section" id="userCredentialsSection" style="display: none;">
+        <div class="settings-section" id="userCredentialsSection">
             <h2>👤 User Credentials</h2>
             <div class="form-help">
                 <small>Configure the username and password for accessing the system when authentication is enabled.</small>
@@ -2869,7 +2859,7 @@ function loadSettings() {
 
 // Update user credentials section visibility based on authentication setting
 function updateUserCredentialsSection() {
-    const authEnabled = document.getElementById('require_authentication').value === 'true';
+    const authEnabled = true; // authentication is always required (#648)
     const credentialsSection = document.getElementById('userCredentialsSection');
     
     if (credentialsSection) {
@@ -2952,11 +2942,6 @@ document.addEventListener('DOMContentLoaded', function() {
     checkCookieStatusSettings();  // MeTube cookies (upload/delete functionality)
     checkCookieStatus();          // yt-dlp cookies (SABR workarounds)
 
-    // Set up authentication toggle event listener
-    const authToggle = document.getElementById('require_authentication');
-    if (authToggle) {
-        authToggle.addEventListener('change', updateUserCredentialsSection);
-    }
 
     // Set up scheduled downloads frequency change listener
     const downloadFrequency = document.getElementById('auto_download_schedule_days');
@@ -4926,23 +4911,6 @@ function handleHashNavigation() {
         
         // Check if authentication is enabled and user section is visible
         const userSection = document.getElementById('userManagementSection');
-        const authEnabled = document.getElementById('require_authentication').value === 'true';
-        
-        if (!authEnabled) {
-            console.log('Authentication not enabled, enabling first...');
-            document.getElementById('require_authentication').value = 'true';
-            document.getElementById('require_authentication').dispatchEvent(new Event('change'));
-            
-            // Wait for user section to be shown, then call modal
-            setTimeout(() => {
-                if (typeof showUserProfileModal === 'function') {
-                    showUserProfileModal();
-                    console.log('Profile modal function called after enabling auth');
-                } else {
-                    console.error('showUserProfileModal function not found after enabling auth');
-                }
-            }, 500);
-        } else {
             // Authentication is enabled, call modal directly
             setTimeout(() => {
                 if (typeof showUserProfileModal === 'function') {
@@ -4963,29 +4931,12 @@ function handleHashNavigation() {
                     console.error('showUserProfileModal function not found');
                 }
             }, 200);
-        }
     } else if (hash === 'password') {
         // Trigger change password modal  
         console.log('Triggering password modal...');
         console.log('showChangePasswordModal function exists:', typeof showChangePasswordModal === 'function');
         
         // Check if authentication is enabled
-        const authEnabled = document.getElementById('require_authentication').value === 'true';
-        
-        if (!authEnabled) {
-            console.log('Authentication not enabled, enabling first...');
-            document.getElementById('require_authentication').value = 'true';
-            document.getElementById('require_authentication').dispatchEvent(new Event('change'));
-            
-            setTimeout(() => {
-                if (typeof showChangePasswordModal === 'function') {
-                    showChangePasswordModal();
-                    console.log('Password modal function called after enabling auth');
-                } else {
-                    console.error('showChangePasswordModal function not found after enabling auth');
-                }
-            }, 500);
-        } else {
             setTimeout(() => {
                 if (typeof showChangePasswordModal === 'function') {
                     console.log('Calling showChangePasswordModal function...');
@@ -5005,7 +4956,6 @@ function handleHashNavigation() {
                     console.error('showChangePasswordModal function not found');
                 }
             }, 200);
-        }
     } else if (hash === 'userManagement') {
         // Scroll to user management section
         console.log('Scrolling to user management...');

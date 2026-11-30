@@ -333,7 +333,9 @@ class AsyncTemplateSystem:
             # Check if authentication middleware is enabled
             from src.services.settings_service import settings
 
-            auth_enabled = settings.get_bool("require_authentication", True)
+            # Authentication is always required: the "Require User Authentication"
+            # toggle was removed (#648) because the API never honoured it.
+            auth_enabled = True
             auth_context["auth_enabled"] = auth_enabled
 
             # If authentication is disabled, provide a mock user context
@@ -394,9 +396,7 @@ class AsyncTemplateSystem:
                 "app_name": settings.get("app_name", "MVidarr"),
                 "app_version": settings.get("app_version", "1.0.0"),
                 "theme": settings.get("default_theme", "dark"),
-                "require_authentication": settings.get_bool(
-                    "require_authentication", True
-                ),
+                "require_authentication": True,
                 "enable_2fa": settings.get("enable_2fa", False),
                 "max_upload_size": settings.get("max_upload_size_mb", 100),
             }
@@ -886,11 +886,10 @@ async def require_authentication(request: Request):
     """
     user = await _current_template_user(request)
     if user is None:
-        if settings.get_bool("require_authentication", True):
-            raise HTTPException(
-                status_code=status.HTTP_302_FOUND,
-                headers={"Location": "/auth/login"},
-            )
+        raise HTTPException(
+            status_code=status.HTTP_302_FOUND,
+            headers={"Location": "/auth/login"},
+        )
 
     return user
 

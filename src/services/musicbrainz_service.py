@@ -4,6 +4,7 @@ Provides authoritative music metadata from the MusicBrainz database.
 """
 
 import json
+import re
 import time
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
@@ -440,6 +441,7 @@ class MusicBrainzService:
                 result = {
                     "id": recording.get("id"),
                     "title": recording.get("title"),
+                    "disambiguation": recording.get("disambiguation") or "",
                     "score": recording.get("score", 0),
                     "first_release_date": recording.get("first-release-date"),
                     "artist_credits": [],
@@ -582,47 +584,118 @@ class MusicBrainzService:
 
         return None, None
 
+    # Words that mark a recording as a variant of the original (#646). A variant
+    # is skipped unless the searched title carries exactly the same variant words.
+    _VARIANT_WORDS = (
+        "live",
+        "remaster",
+        "remastered",
+        "remix",
+        "acoustic",
+        "demo",
+        "instrumental",
+        "karaoke",
+        "cover",
+        "version",
+        "edit",
+        "mix",
+        "unplugged",
+        "session",
+        "mono",
+        "stereo",
+        "reprise",
+        "rehearsal",
+        "commentary",
+    )
+
+    @staticmethod
+    def _normalize_title(title: str) -> str:
+        """Casefold, drop bracketed parts and 'feat.' tails, strip punctuation."""
+        text = (title or "").casefold()
+        text = re.sub(r"[\(\[][^)\]]*[\)\]]", " ", text)
+        text = re.sub(r"\b(feat|ft|featuring)\b\.?.*$", " ", text)
+        text = re.sub(r"[^\w\s]", " ", text)
+        return " ".join(text.split())
+
+    @classmethod
+    def _variant_words(cls, text: str) -> set:
+        words = set(re.findall(r"[a-z]+", (text or "").casefold()))
+        return words.intersection(cls._VARIANT_WORDS)
+
+    @staticmethod
+    def _candidate_date(recording: Dict) -> Optional[str]:
+        """Earliest known date for one candidate, or None."""
+        dates = []
+        if recording.get("first_release_date"):
+            dates.append(recording["first_release_date"])
+        dates.extend(r["date"] for r in recording.get("releases", []) if r.get("date"))
+        dates = [d for d in dates if re.match(r"^(19|20)\d{2}(-\d{2}){0,2}$", d)]
+        return min(dates) if dates else None
+
     def get_recording_release_date(
         self, track_name: str, artist_name: str
     ) -> Optional[str]:
         """
-        Get the earliest release date for a recording.
+        Get the original release date for a recording.
+
+        MusicBrainz's top search hit is often a later compilation, live or
+        remastered recording, so the single best hit is not trusted (#646).
+        Instead several candidates are fetched, variants (live, remaster, remix,
+        ...) and candidates whose title or artist do not match are discarded,
+        and the earliest date among the remaining candidates is returned.
 
         Args:
             track_name: Name of the track/song
             artist_name: Name of the artist
 
         Returns:
-            Release date string in YYYY-MM-DD format, or None if not found
+            Release date string (YYYY-MM-DD, YYYY-MM or YYYY), or None when no
+            candidate matches confidently -- callers should leave the year empty
+            rather than guess.
         """
-        recordings = self.search_recording(track_name, artist_name, limit=1)
-
+        recordings = self.search_recording(track_name, artist_name, limit=15)
         if not recordings:
             return None
 
-        # Get the best match (highest score)
-        best_match = recordings[0]
+        wanted_title = self._normalize_title(track_name)
+        wanted_artist = self._normalize_title(artist_name)
+        wanted_variants = self._variant_words(track_name)
+        if not wanted_title or not wanted_artist:
+            return None
 
-        # Return first-release-date if available
-        first_release = best_match.get("first_release_date")
-        if first_release:
-            logger.info(
-                f"Found MusicBrainz release date for '{track_name}' by '{artist_name}': {first_release}"
+        dated = []
+        for rec in recordings:
+            if self._normalize_title(rec.get("title")) != wanted_title:
+                continue
+            variants = self._variant_words(
+                f"{rec.get('title') or ''} {rec.get('disambiguation') or ''}"
             )
-            return first_release
+            if variants != wanted_variants:
+                continue
+            artists = [
+                self._normalize_title(c.get("name"))
+                for c in rec.get("artist_credits", [])
+            ]
+            if not any(
+                a and (a == wanted_artist or a in wanted_artist or wanted_artist in a)
+                for a in artists
+            ):
+                continue
+            date = self._candidate_date(rec)
+            if date:
+                dated.append(date)
 
-        # Fallback to earliest release date from releases list
-        if best_match.get("releases"):
-            release_dates = [r["date"] for r in best_match["releases"] if r.get("date")]
-            if release_dates:
-                earliest_date = min(release_dates)
-                logger.info(
-                    f"Found release date from releases for '{track_name}': {earliest_date}"
-                )
-                return earliest_date
+        if not dated:
+            logger.debug(
+                f"No confident MusicBrainz match for '{track_name}' by '{artist_name}'"
+            )
+            return None
 
-        logger.debug(f"No release date found for '{track_name}' by '{artist_name}'")
-        return None
+        earliest = min(dated)
+        logger.info(
+            f"Found MusicBrainz release date for '{track_name}' by '{artist_name}': {earliest}"
+        )
+        return earliest
 
     def test_connection(self) -> bool:
         """Test MusicBrainz API connectivity"""
