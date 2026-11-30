@@ -681,14 +681,9 @@ function updateUserCredentialsSection() {
     const userCredentialsSection = document.getElementById('userCredentialsSection');
     if (!userCredentialsSection) return;
     
-    // Check if authentication is enabled
-    const requireAuthElement = document.getElementById('require_authentication');
-    if (requireAuthElement && requireAuthElement.value === 'true') {
-        userCredentialsSection.style.display = 'block';
-        loadCurrentCredentials();
-    } else {
-        userCredentialsSection.style.display = 'none';
-    }
+    // Authentication is always required (#648), so the section is always shown
+    userCredentialsSection.style.display = 'block';
+    loadCurrentCredentials();
 }
 
 // Load current credentials for display
@@ -764,16 +759,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Update user management section visibility on settings page
     if (window.location.pathname.includes('/settings')) {
-        // Watch for authentication setting changes
-        const requireAuthElement = document.getElementById('require_authentication');
-        if (requireAuthElement) {
-            requireAuthElement.addEventListener('change', function() {
-                updateUserManagementSection();
-                updateUserCredentialsSection();
-            });
-            updateUserManagementSection(); // Initial check
-            updateUserCredentialsSection(); // Initial check for credentials section
-        }
+        // Authentication is always required (#648): no toggle to watch
+        updateUserCredentialsSection();
         loadTwoFactorStatus();
     }
 });

@@ -86,13 +86,17 @@ class TestRequireAuthenticationRaisesInsteadOfReturning:
         assert exc_info.value.headers["Location"] == "/auth/login"
 
     @pytest.mark.asyncio
-    async def test_anonymous_request_passes_through_when_auth_not_required(self):
+    async def test_anonymous_request_redirects_even_if_stored_setting_is_false(self):
+        # #648: the "Require User Authentication" toggle was removed (the API
+        # never honoured it). A stale stored "false" must not open the pages.
         request = _make_request()
         with patch(TEMPLATE_SYSTEM_GET_OPTIONAL_USER, return_value=None), patch(
             "src.api.fastapi.template_system.settings.get_bool", return_value=False
         ):
-            result = await require_authentication(request)
-        assert result is None
+            with pytest.raises(HTTPException) as exc_info:
+                await require_authentication(request)
+        assert exc_info.value.status_code == 302
+        assert exc_info.value.headers["Location"] == "/auth/login"
 
 
 class TestRequireAuthenticationValidatesTheSessionCookieDirectly:
