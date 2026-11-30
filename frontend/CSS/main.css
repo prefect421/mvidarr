@@ -3459,7 +3459,6 @@ body {
     overflow: hidden;
     background: #2a2a2a;
     transition: transform 0.2s ease;
-    cursor: pointer;
 }
 
 .search-result-item:hover {
@@ -3469,9 +3468,16 @@ body {
 
 .search-result-item img {
     width: 100%;
-    height: 120px;
-    object-fit: cover;
+    height: 180px;
+    /* show the whole image; cropping hid what "Use This" would apply (#647) */
+    object-fit: contain;
+    background: #111;
     display: block;
+}
+
+.search-result-item .search-result-dims {
+    font-size: 0.75rem;
+    color: #999;
 }
 
 .search-result-info {
