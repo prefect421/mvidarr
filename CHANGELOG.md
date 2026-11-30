@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-11-30
+
+Bug-fix release for the v1.2 milestone (#646-#649, #651, #653) plus a dependency sweep.
+
+### Changed
+- **The "Require User Authentication" setting is removed (#648).** It never worked: only the page templates honoured it, so choosing *Disabled* rendered every page as admin while every `/api` call still returned 401 and bounced back to login. Authentication is always required now, and a stale stored `require_authentication=false` is ignored. If you want no login on a trusted LAN, put an authenticating reverse proxy in front instead.
+
+### Fixed
+- **Video thumbnail click played and navigated at once (#653).** The thumbnail wrapped a link to the artist page, so one click started playback and left the page, aborting it ("Error loading video for playback"). The thumbnail now only plays; the artist link remains in the card text. The play button was hover-only and invisible on phones; it is now always shown on touch devices.
+- **Phone navigation (#651, thanks @neononyx, PR #652).** A menu button opens the sidebar at 768px and below, and the search bar no longer covers the user/logout buttons.
+- **Wrong years from MusicBrainz (#646).** The lookup took the single top search hit, often a later compilation, live or remastered recording. It now compares up to 15 candidates, ignores live/remaster/remix/etc. variants and title/artist mismatches, uses the earliest remaining date, and leaves the year empty when nothing matches confidently. An existing year is never overwritten. **Optional repair:** `scripts/fix_musicbrainz_years.py` re-checks existing years and only ever lowers them (dry run by default, back up first).
+- **Artist thumbnail search (#647).** Result previews were cropped to a thin strip and **Use This** only previewed the image. Previews now show the whole image with its dimensions (click for full size), and Use This applies it and confirms with "Thumbnail updated".
+- **Create User / User Details pages returned a 500 (#649).** They redirect to `/admin` until multi-user support lands (v2.0, #650).
+
+### Dependencies
+- fastapi 0.165.0, pytest-asyncio 1.5.0 and flake8 7.5.0 (dev), ruby/setup-ruby 1.343.0. celery 5.7.0 is not taken: it hard-pins `python-dateutil==2.9.0.post0`, which conflicts with the python-dateutil 4.0.0 pin.
+- pip-audit is clean on all three requirements files; no open Dependabot or code-scanning alerts.
+
 ## [1.1.9] - 2026-11-24
 
 Bug-fix and hardening release: 10 issues reported against 1.1.8 (#628-#636 and #640, thanks @neononyx) plus two follow-ups from the 1.1.8 work (#622, #623). Several of these corrupted or misplaced data, and the frontend hardening is a security fix; read **Maintenance** before upgrading a large library.
