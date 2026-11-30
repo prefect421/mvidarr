@@ -76,3 +76,20 @@ def test_falls_back_to_release_dates_and_ignores_junk(svc):
         rec("Rio", "0000"),
     ]
     assert lookup(svc, cands) == "1982-05-10"
+
+
+def test_failed_request_is_counted_so_callers_can_tell_it_from_no_match(svc):
+    import requests
+
+    svc._enabled = True
+    svc._settings_loaded = True
+    svc.user_agent = "test"
+    svc.base_url = "https://example.invalid/ws/2"
+    svc._respect_rate_limit = lambda: None
+    before = svc.request_errors
+    with patch(
+        "src.services.musicbrainz_service.requests.get",
+        side_effect=requests.ConnectionError("down"),
+    ):
+        assert svc._make_request("recording", {}) is None
+    assert svc.request_errors == before + 1
