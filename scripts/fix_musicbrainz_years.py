@@ -40,7 +40,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    changes = unchanged = unmatched = 0
+    changes = unchanged = unmatched = failed = 0
     with get_db() as session:
         videos = (
             session.query(Video)
@@ -54,7 +54,13 @@ def main() -> int:
             if not artist or not video.title:
                 continue
             title = clean_title_for_metadata_search(video.title, artist)
+            errors_before = musicbrainz_service.request_errors
             date = musicbrainz_service.get_recording_release_date(title, artist)
+            if musicbrainz_service.request_errors > errors_before:
+                # A timeout is not "no match": report it so the run can be repeated
+                failed += 1
+                print(f"- video {video.id}: {artist} - {video.title!r}: LOOKUP FAILED")
+                continue
             if not date:
                 unmatched += 1
                 continue
@@ -75,8 +81,14 @@ def main() -> int:
     mode = "APPLIED" if args.apply else "DRY RUN (no changes made)"
     print(
         f"\n== {mode} ==\nYears to lower: {changes}   Already consistent: "
-        f"{unchanged}   No confident match (left alone): {unmatched}"
+        f"{unchanged}   No confident match (left alone): {unmatched}   "
+        f"Lookup failed (network): {failed}"
     )
+    if failed:
+        print(
+            "Some lookups failed, so this result is incomplete. "
+            "Re-run when musicbrainz.org is responding."
+        )
     if not args.apply and changes:
         print("Re-run with --apply to make these changes.")
     return 0

@@ -88,6 +88,10 @@ class MusicBrainzService:
 
         self.last_request_time = time.time()
 
+    # Count of failed requests (network errors, timeouts, bad JSON). Lets a caller
+    # tell "MusicBrainz has no match" from "MusicBrainz could not be reached".
+    request_errors = 0
+
     def _make_request(self, endpoint: str, params: Dict = None) -> Optional[Dict]:
         """Make rate-limited request to MusicBrainz API"""
         if not self.enabled:
@@ -126,9 +130,11 @@ class MusicBrainzService:
             return response.json()
 
         except requests.RequestException as e:
+            self.request_errors += 1
             logger.error(f"MusicBrainz API request failed: {e}")
             return None
         except json.JSONDecodeError as e:
+            self.request_errors += 1
             logger.error(f"Failed to parse MusicBrainz response: {e}")
             return None
 
