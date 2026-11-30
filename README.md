@@ -22,19 +22,19 @@
 - **🔐 User Authentication** - Role-based access control with security features
 - **🎨 Advanced Theme System** - 6 built-in themes with export/import functionality
 
-## 🚀 **LATEST: v1.1.9 - Bug Fixes + Frontend Security Hardening**
+## 🚀 **LATEST: v1.2.0 - Phone Menu, Play-Click Fix, Thumbnail Search**
 
-**Released**: November 24, 2026
+**Released**: November 30, 2026
 
-- **🔒 Security**: titles, artist names and descriptions are now escaped everywhere they are rendered (a crafted YouTube title could previously inject script into a logged-in session); a CI check blocks new unescaped output
-- **🛡️ Data fixes**: metadata refresh no longer overwrites a video's YouTube ID (#634); playlist sync no longer fails on videos with more than 2.1 billion views (#630); imports and downloads go to the artist's folder (#629)
-- **⏰ Scheduler**: the schedules you set in Settings now take effect within about 5 minutes with no restart (#631); the Playlist Sync Interval setting works; schedule times are **UTC**
-- **⬇️ Downloads**: always merged to MP4 instead of MKV (#633); playlist "Auto-download new videos" uses MVidarr's own downloader (#632)
-- **🖥️ UI**: the Edit Video form saves every field and can move the file to the artist's folder (#635); bulk edit works (#636); MvTV filters work (#628); a wrong Last.fm match can be corrected on the artist page (#640); the Videos page no longer freezes loading many thumbnails
-- **🧹 Optional library repairs** (dry run by default, back up first): `scripts/fix_youtube_ids.py`, `scripts/fix_misfiled_videos.py`, `scripts/remux_mkv_to_mp4.py`. See [scripts/README.md](scripts/README.md)
+- **📱 Phones**: a menu button opens the navigation, and the search bar no longer covers the user/logout buttons (#651); the ▶ play button is always visible on touch devices (#653)
+- **▶️ Videos page**: clicking a thumbnail now only plays the video; it used to also open the artist page and abort playback (#653)
+- **📅 Years**: MusicBrainz years come from the original recording instead of the top search hit, which was often a later compilation or live version (#646). Optional repair for existing videos (dry run by default, back up first): `scripts/fix_musicbrainz_years.py`
+- **🖼️ Artist thumbnails**: search results show the whole image, and **Use This** now actually applies it (#647)
+- **🔐 Authentication**: the "Require User Authentication" setting is removed. It never worked (the API ignored it), and a stored "disabled" value is now ignored (#648). For a trusted LAN with no login, use an authenticating reverse proxy
+- **📦 Dependencies**: fastapi 0.165.0; no open security alerts
 - **📝 Behind a reverse proxy?** After rebuilding, make sure `TRUSTED_PROXY_HOSTS` is still set for your proxy. See [Troubleshooting](docs/TROUBLESHOOTING.md).
 
-📜 **[View the full changelog](CHANGELOG.md)** for v1.1.9's complete notes and every earlier release.
+📜 **[View the full changelog](CHANGELOG.md)** for v1.2.0's complete notes and every earlier release.
 
 ## 🚀 Quick Start
 

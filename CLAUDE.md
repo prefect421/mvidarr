@@ -214,10 +214,10 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
 
 ## Development Workflow
 
-### Current Phase: v1.1.9 - Released
+### Current Phase: v1.2.0 - Released
 
 #### Versioning Policy (Updated 2026-09-27)
-- **Current Version**: 1.1.9 (Released 2026-11-24; tagged v1.1.9, local Docker :5001 rebuilt and verified; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
+- **Current Version**: 1.2.0 (Released 2026-11-30; tagged v1.2.0, local Docker :5001 rebuilt and verified; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
 - **Next Version**: TBD (Planning)
 - **Versioning Standard**: SemVer 2.0.0
 - **Version Scheme**:
@@ -225,6 +225,16 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
   - **1.x.y**: Production-ready releases (current phase)
 
 #### Version History (Recent)
+- **v1.2.0** (2026-11-30): v1.2 milestone — issues #646-#649, #651, #653 + dependency sweep (PRs #652, #662-#667; release PR #668, merge `81ad7330`, metadata `c700ab5e` on `main`)
+  - ✅ #648: removed the "Require User Authentication" toggle (only templates honoured it; the API 401'd, bricking the app). Auth is always required, stored `false` ignored. Chose removal over making the API honour it: open access would expose settings/API keys and path-taking endpoints
+  - ✅ #653: thumbnail no longer wraps an artist link (click played AND navigated); ▶ always visible under `@media (hover: none)`. #651: external PR #652 (phone menu button)
+  - ✅ #646: `get_recording_release_date()` compares 15 candidates, drops live/remaster/remix variants and title/artist mismatches, returns the earliest date or None. `scripts/fix_musicbrainz_years.py` only ever lowers years (dry run by default)
+  - ✅ #647: previews `object-fit: contain`; Use This applies via `PUT /api/artists/{id}/thumbnail` (SSRF-checked in `ThumbnailService`)
+  - ✅ Deps: fastapi 0.165.0, pytest-asyncio 1.5.0, flake8 7.5.0, setup-ruby 1.343.0 (#657-#660 closed as superseded)
+  - ⚠️ celery 5.7.0 (#661) **cannot be taken**: it hard-pins `python-dateutil==2.9.0.post0` and we run 4.0.0. Dependabot will keep re-proposing it until celery loosens the pin
+  - ⚠️ `scripts/update_version.sh` does not set `version`/`release_name`/`features` in `version.json`; set them by hand to match `src/__init__.py` after the merge
+  - ⚠️ `main` merges still need admin bypass (1 approval required); the sweep skill's "user merges" step was waived by the maintainer for this release
+  - ✅ Verified: 1223 unit tests, prod-only venv `pip check`/pip-audit clean, local Docker :5001 healthy on 1.2.0, 230 videos, no respawns. Prod rebuild is the maintainer's
 - **Unreleased (on `dev`, 2026-11-16)**: weekly Dependabot sweep — apprise 2.2.0 (GHSA-cfp4-m43r-v9q4, medium), alembic 1.20.1, python-multipart 0.0.33, yarl >=1.25.1, setup-ruby 1.338.0 (supersedes #592/#593/#594/#596/#597). No version bump; see CHANGELOG `[Unreleased]`
   - ⚠️ Left open for the maintainer: #591 (python 3.15-slim base image) and #595 (python-dateutil 4.0.0), both major bumps
   - ⚠️ Local `~/.local/bin/black` (26.3.1) and `isort` (9.0.1) are stale against the pins (`black==26.10.1`, `isort==9.0.2`; `ci-cd.yml` still installs `isort==9.0.0`). The sweep checked formatting with the pinned versions from a venv
@@ -584,7 +594,7 @@ youtube_download_engine.download_video(quality=format_string)
 - **Primary Development**: All changes must be pushed to the `dev` branch
 - **Main Branch**: Changes can only be made to `main` after approval on `dev`
 - **Feature Branches**: Create feature branches from `dev`, merge back to `dev`
-- **Current Version**: v1.1.9 (Bug fixes + frontend XSS hardening + scheduler tick)
+- **Current Version**: v1.2.0 (v1.2 milestone: phone menu, play-click fix, thumbnail search, MusicBrainz years)
 - **Development Focus**: Stability, security
 - **Next Version**: TBD
 
@@ -684,7 +694,7 @@ All issues should be planned with the following attributes (fields on the [MVida
 Note: there is no separate "Release Slot" field — the board never got one built; `Milestone` is what actually designates the release window.
 
 ### Release Management
-- **Current Release**: Version 1.1.9 (2026-11-24) — see Version History above for details
+- **Current Release**: Version 1.2.0 (2026-11-30) — see Version History above for details
 - **Next Release**: TBD (Planning)
 - **Versioning**: Milestones correlate directly to version numbers
 - **Release Process**: Dev branch → Testing → Main branch → GitHub Release
