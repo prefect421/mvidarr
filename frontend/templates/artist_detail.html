@@ -9382,14 +9382,24 @@ function uploadFromUrl() {
         showWarning('Please enter an image URL');
         return;
     }
-    
+    applyThumbnailFromUrl(url);
+}
+
+// Download the image at `url` and make it the artist's thumbnail. Shared by the
+// Upload-from-URL button and the search results' "Use This" button (#647).
+function applyThumbnailFromUrl(url, button) {
     if (!currentArtistId) {
         showError('Artist not loaded');
         return;
     }
-    
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = 'Applying...';
+    }
+
     // Use the existing thumbnail update endpoint
-    fetch(`/api/artists/${currentArtistId}/thumbnail`, {
+    return fetch(`/api/artists/${currentArtistId}/thumbnail`, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json'
@@ -9406,7 +9416,7 @@ function uploadFromUrl() {
     })
     .then(data => {
         if (data.success) {
-            showSuccess('Thumbnail updated from URL!');
+            showSuccess('Thumbnail updated');
             document.getElementById('thumbnailUrlInput').value = '';
             document.getElementById('urlPreview').style.display = 'none';
             loadThumbnailInfo();
@@ -9418,6 +9428,12 @@ function uploadFromUrl() {
     .catch(error => {
         console.error('URL upload error:', error);
         showError(error.message || 'Failed to upload from URL');
+    })
+    .finally(() => {
+        if (button) {
+            button.disabled = false;
+            button.textContent = 'Use This';
+        }
     });
 }
 
@@ -9505,14 +9521,18 @@ function searchAllProviders() {
             // Store results for reference by index (avoids URL escaping issues in onclick)
             window._searchResults = allResults;
             gridDiv.innerHTML = allResults.map((result, index) => `
-                <div class="search-result-item" onclick="selectSearchResultByIndex(${index})">
-                    <img src="${result.url}" alt="${result.source} result"
-                         onerror="this.parentElement.style.display='none'"
-                         loading="lazy">
+                <div class="search-result-item">
+                    <a href="${escapeHtml(result.url)}" target="_blank" rel="noopener noreferrer" title="Open full size">
+                        <img src="${escapeHtml(result.url)}" alt="${escapeHtml(result.source)} result"
+                             onerror="this.closest('.search-result-item').style.display='none'"
+                             onload="this.closest('.search-result-item').querySelector('.search-result-dims').textContent = this.naturalWidth + ' × ' + this.naturalHeight"
+                             loading="lazy">
+                    </a>
                     <div class="search-result-info">
-                        <span class="source">${result.source}</span>
-                        <span class="quality quality-${result.quality}">${result.quality.toUpperCase()}</span>
-                        <button onclick="selectSearchResultByIndex(${index}); event.stopPropagation();" class="btn btn-small btn-primary">Use This</button>
+                        <span class="source">${escapeHtml(result.source)}</span>
+                        <span class="search-result-dims"></span>
+                        <span class="quality quality-${escapeHtml(result.quality)}">${escapeHtml(result.quality.toUpperCase())}</span>
+                        <button type="button" onclick="selectSearchResultByIndex(${index}, this)" class="btn btn-small btn-primary">Use This</button>
                     </div>
                 </div>
             `).join('');
@@ -9623,17 +9643,16 @@ async function searchArtistThumbnail() {
     }
 }
 
-function selectSearchResult(url) {
-    document.getElementById('thumbnailUrlInput').value = url;
-    switchUploadTab('url');
-    previewUrlImage();
+function selectSearchResult(url, button) {
+    // Previously this only previewed the image; nothing was saved (#647)
+    return applyThumbnailFromUrl(url, button);
 }
 
-function selectSearchResultByIndex(index) {
+function selectSearchResultByIndex(index, button) {
     if (window._searchResults && window._searchResults[index]) {
         const url = window._searchResults[index].url;
         console.log('Selected thumbnail URL:', url);
-        selectSearchResult(url);
+        selectSearchResult(url, button);
     } else {
         console.error('Search result not found at index:', index);
         showError('Failed to select thumbnail');
