@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `scripts/fix_musicbrainz_years.py` no longer counts MusicBrainz timeouts and connection errors as "no confident match". Failed lookups are listed and counted separately, and the summary says when the run is incomplete.
+
 ## [1.2.0] - 2026-11-30
 
 Bug-fix release for the v1.2 milestone (#646-#649, #651, #653) plus a dependency sweep.
