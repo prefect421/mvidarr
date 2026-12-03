@@ -27,7 +27,7 @@ apprise==2.2.0  # Security: GHSA-cfp4-m43r-v9q4 YAML alias-recursion DoS (2.2.0)
 
 # Image Processing
 Pillow==13.0.0  # Security: 37 advisories fixed in 13.0.0 (TIFF/JPEG/FPX heap overflows, decompression-bomb bypasses, PDF DoS)
-opencv-python-headless>=5.0.0.93
+opencv-python-headless>=5.1.0.95
 
 # Media Processing
 python-ffmpeg==2.0.12
