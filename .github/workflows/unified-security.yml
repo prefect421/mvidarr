@@ -147,11 +147,7 @@ jobs:
     # Container Security (for comprehensive scans)
     - name: Install Trivy (Container Scanner)
       if: steps.scan-scope.outputs.scan_type == 'comprehensive'
-      run: |
-        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-        echo "deb https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list
-        sudo apt-get update
-        sudo apt-get install trivy
+      uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
 
     - name: Run Trivy (Filesystem and Container Scan)
       if: steps.scan-scope.outputs.scan_type == 'comprehensive'
