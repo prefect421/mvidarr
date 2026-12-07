@@ -54,7 +54,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
-        # Install security tools (excluding semgrep - using official action instead)
+        # Install security tools
         pip install pip-audit safety bandit[toml]
 
     - name: Determine scan scope
@@ -79,15 +79,16 @@ jobs:
       if: steps.scan-scope.outputs.scan_type != 'secrets-only'
       run: |
         echo "🔍 Scanning Python dependencies for vulnerabilities..."
-        pip-audit --requirement=requirements.txt --desc --format=json --output=pip-audit-results.json || true
-        pip-audit --requirement=requirements.txt --desc || true
+        pip-audit -r requirements.txt --desc --format=json --output=pip-audit-results.json || true
+        # Gating run: a known vulnerability fails the job
+        pip-audit -r requirements.txt --desc
 
     - name: Run Safety (Known Security Vulnerabilities)
       if: steps.scan-scope.outputs.scan_type != 'secrets-only'
       run: |
         echo "🛡️ Checking for known security vulnerabilities..."
-        safety check --requirement=requirements.txt --json --output=safety-results.json || true
-        safety check --requirement=requirements.txt || true
+        safety check -r requirements.txt --save-json safety-results.json || true
+        safety check -r requirements.txt || true
 
     # Source Code Security Analysis
     - name: Run Bandit (Python Security Linter)
@@ -99,13 +100,11 @@ jobs:
 
     - name: Run Semgrep (Security Pattern Analysis)
       if: steps.scan-scope.outputs.scan_type == 'comprehensive' || steps.scan-scope.outputs.scan_type == 'quick'
-      uses: returntocorp/semgrep-action@v1
-      with:
-        config: >-
-          p/security-audit
-          p/owasp-top-ten
-        generateSarif: true
-      continue-on-error: true
+      run: |
+        pip install semgrep
+        semgrep scan --config p/security-audit --config p/owasp-top-ten \
+          --sarif --output semgrep-results.sarif src/ || true
+        test -f semgrep-results.sarif
 
     # Secret Detection
     - name: Install Secret Detection Tools
@@ -142,16 +141,12 @@ jobs:
       if: steps.scan-scope.outputs.scan_type == 'comprehensive'
       run: |
         echo "🐷 Scanning git history for secrets (last 100 commits)..."
-        trufflehog3 --format json --output trufflehog-results.json --max-depth 100 . || true
+        trufflehog3 --format JSON --output trufflehog-results.json --depth 100 . || true
 
     # Container Security (for comprehensive scans)
     - name: Install Trivy (Container Scanner)
       if: steps.scan-scope.outputs.scan_type == 'comprehensive'
-      run: |
-        wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo apt-key add -
-        echo "deb https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee -a /etc/apt/sources.list
-        sudo apt-get update
-        sudo apt-get install trivy
+      uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
 
     - name: Run Trivy (Filesystem and Container Scan)
       if: steps.scan-scope.outputs.scan_type == 'comprehensive'
@@ -223,5 +218,5 @@ jobs:
       if: steps.scan-scope.outputs.scan_type == 'comprehensive' && (success() || failure())
       uses: github/codeql-action/upload-sarif@v4
       with:
-        sarif_file: semgrep-results.json
+        sarif_file: semgrep-results.sarif
       continue-on-error: true

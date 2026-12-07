@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- lxml 6.1.3 -> 6.2.1: fixes GHSA-23p9-v872-36p9 (`CDATA()` content ending in `]` could leak heap data into `xmlfile` output) and GHSA-59qx-3jjv-x996 (`iterparse()`/`XMLPullParser` crash on non-wellformed entities). pip-audit did not flag either yet.
+
+### Changed
+- Dependencies: uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless >=5.1.0.95, ruby/setup-ruby 1.346.0 (supersedes #671-#676).
+
 ### Fixed
+- `Unified Security Audit`: the pip-audit, Safety, TruffleHog3 and Semgrep steps were silently doing nothing (invalid flags `--requirement`/`--max-depth`, deprecated semgrep-action, no SARIF file). Fixed the flags, run Semgrep from pip, and let a pip-audit finding fail the job.
+- The scheduled `Unified Security Audit` workflow failed every run since 2026-12-01 at "Install Trivy" (deprecated `apt-key` and the old apt repo). It now uses `aquasecurity/setup-trivy`, pinned to a commit SHA.
 - `scripts/fix_musicbrainz_years.py` no longer counts MusicBrainz timeouts and connection errors as "no confident match". Failed lookups are listed and counted separately, and the summary says when the run is incomplete.
 
 ## [1.2.0] - 2026-11-30
