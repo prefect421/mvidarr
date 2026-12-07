@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-07
+
+Security and maintenance release: lxml security fixes, a dependency sweep, and a repaired security-audit workflow.
+
 ### Security
 - lxml 6.1.3 -> 6.2.1: fixes GHSA-23p9-v872-36p9 (`CDATA()` content ending in `]` could leak heap data into `xmlfile` output) and GHSA-59qx-3jjv-x996 (`iterparse()`/`XMLPullParser` crash on non-wellformed entities). pip-audit did not flag either yet.
 

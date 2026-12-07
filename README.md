@@ -22,7 +22,18 @@
 - **🔐 User Authentication** - Role-based access control with security features
 - **🎨 Advanced Theme System** - 6 built-in themes with export/import functionality
 
-## 🚀 **LATEST: v1.2.0 - Phone Menu, Play-Click Fix, Thumbnail Search**
+## 🚀 **LATEST: v1.2.1 - Security Fixes and Dependency Sweep**
+
+**Released**: December 7, 2026
+
+- **🔒 Security**: lxml 6.2.1 fixes two advisories (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996)
+- **📦 Dependencies**: uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless 5.1
+- **🛠️ CI**: the scheduled security audit works again (Trivy install and scanner flags fixed)
+- **📝 Behind a reverse proxy?** After rebuilding, make sure `TRUSTED_PROXY_HOSTS` is still set for your proxy. See [Troubleshooting](docs/TROUBLESHOOTING.md).
+
+📜 **[View the full changelog](CHANGELOG.md)** for v1.2.1's complete notes and every earlier release.
+
+## 🚀 Previous: v1.2.0 - Phone Menu, Play-Click Fix, Thumbnail Search
 
 **Released**: November 30, 2026
 

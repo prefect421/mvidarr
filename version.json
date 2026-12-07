@@ -1,15 +1,13 @@
 {
-  "version": "1.2.0",
-  "build_date": "2026-11-30T15:31:59.154501",
-  "git_commit": "7f755d4a",
+  "version": "1.2.1",
+  "build_date": "2026-12-07T00:33:12.270748",
+  "git_commit": "a7ae6d69",
   "git_branch": "main",
-  "release_name": "v1.2.0 - Phone menu, play-click fix, thumbnail search, MusicBrainz years",
+  "release_name": "v1.2.1 - lxml security fixes, dependency sweep, repaired security audit",
   "features": [
-    "Fix: video thumbnail click only plays; play button visible on touch (#653)",
-    "Fix: phone navigation menu and header overlap (#651)",
-    "Fix: MusicBrainz year taken from the original recording (#646)",
-    "Fix: thumbnail search shows full images; Use This applies them (#647)",
-    "Change: removed the non-functional Require User Authentication toggle (#648)",
-    "Fix: Create User / User Details 500 (redirect until v2.0) (#649)"
+    "Security: lxml 6.2.1 (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996)",
+    "Dependencies: uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless 5.1",
+    "CI: Unified Security Audit fixed (Trivy install, pip-audit/Safety/TruffleHog3/Semgrep flags)",
+    "Fix: year repair script reports MusicBrainz lookup failures separately"
   ]
 }
