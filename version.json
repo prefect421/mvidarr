@@ -1,7 +1,7 @@
 {
   "version": "1.2.1",
-  "build_date": "2026-12-07T00:33:12.270748",
-  "git_commit": "a7ae6d69",
+  "build_date": "2026-12-07T03:09:47.579493",
+  "git_commit": "ccd7d651",
   "git_branch": "main",
   "release_name": "v1.2.1 - lxml security fixes, dependency sweep, repaired security audit",
   "features": [
