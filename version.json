@@ -1,7 +1,7 @@
 {
   "version": "1.2.0",
-  "build_date": "2026-11-30T15:31:59.154501",
-  "git_commit": "7f755d4a",
+  "build_date": "2026-12-07T00:33:12.270748",
+  "git_commit": "a7ae6d69",
   "git_branch": "main",
   "release_name": "v1.2.0 - Phone menu, play-click fix, thumbnail search, MusicBrainz years",
   "features": [
