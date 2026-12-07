@@ -214,10 +214,10 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
 
 ## Development Workflow
 
-### Current Phase: v1.2.0 - Released
+### Current Phase: v1.2.1 - Released
 
 #### Versioning Policy (Updated 2026-09-27)
-- **Current Version**: 1.2.0 (Released 2026-11-30; tagged v1.2.0, local Docker :5001 rebuilt and verified; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
+- **Current Version**: 1.2.1 (Released 2026-12-07; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
 - **Next Version**: TBD (Planning)
 - **Versioning Standard**: SemVer 2.0.0
 - **Version Scheme**:
@@ -225,6 +225,12 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
   - **1.x.y**: Production-ready releases (current phase)
 
 #### Version History (Recent)
+- **v1.2.1** (2026-12-07): Security + maintenance — lxml 6.2.1, dependency sweep, repaired Unified Security Audit (PRs #677, #678, #679)
+  - ✅ Security: lxml 6.1.3 → 6.2.1 (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996; pip-audit did not flag either — found in the Dependabot PR body). Also uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless >=5.1.0.95, setup-ruby 1.346.0 (supersedes #671-#676)
+  - ✅ `Unified Security Audit` had failed every scheduled run since 2026-12-01 (deprecated `apt-key` Trivy install). Behind it, pip-audit/Safety (`--requirement`), TruffleHog3 (`--max-depth`) and Semgrep (no SARIF) were silent no-ops hidden by `|| true`. All fixed; pip-audit now gates. Semgrep reports 12 findings, **not yet triaged**
+  - ⚠️ A smoke test of the prod image must use `--entrypoint python3`: the entrypoint waits for MariaDB/Redis and swallows the command
+  - ⚠️ The weekly unattended PR run (cron Sun 14:00, `~/.local/bin/mvidarr-weekly-pr-review.sh`) failed on 2026-12-06 with "monthly spend limit"; check `~/logs/mvidarr-weekly-pr/` for `RESULT: FAILED`
+  - ⚠️ #650 (users table can't log in with a password) deferred to a later version
 - **v1.2.0** (2026-11-30): v1.2 milestone — issues #646-#649, #651, #653 + dependency sweep (PRs #652, #662-#667; release PR #668, merge `81ad7330`, metadata `c700ab5e` on `main`)
   - ✅ #648: removed the "Require User Authentication" toggle (only templates honoured it; the API 401'd, bricking the app). Auth is always required, stored `false` ignored. Chose removal over making the API honour it: open access would expose settings/API keys and path-taking endpoints
   - ✅ #653: thumbnail no longer wraps an artist link (click played AND navigated); ▶ always visible under `@media (hover: none)`. #651: external PR #652 (phone menu button)
@@ -594,7 +600,7 @@ youtube_download_engine.download_video(quality=format_string)
 - **Primary Development**: All changes must be pushed to the `dev` branch
 - **Main Branch**: Changes can only be made to `main` after approval on `dev`
 - **Feature Branches**: Create feature branches from `dev`, merge back to `dev`
-- **Current Version**: v1.2.0 (v1.2 milestone: phone menu, play-click fix, thumbnail search, MusicBrainz years)
+- **Current Version**: v1.2.1 (lxml security fixes, dependency sweep, repaired security audit)
 - **Development Focus**: Stability, security
 - **Next Version**: TBD
 
@@ -694,7 +700,7 @@ All issues should be planned with the following attributes (fields on the [MVida
 Note: there is no separate "Release Slot" field — the board never got one built; `Milestone` is what actually designates the release window.
 
 ### Release Management
-- **Current Release**: Version 1.2.0 (2026-11-30) — see Version History above for details
+- **Current Release**: Version 1.2.1 (2026-12-07) — see Version History above for details
 - **Next Release**: TBD (Planning)
 - **Versioning**: Milestones correlate directly to version numbers
 - **Release Process**: Dev branch → Testing → Main branch → GitHub Release
