@@ -1,13 +1,13 @@
 {
-  "version": "1.2.1",
-  "build_date": "2026-12-07T03:09:47.579493",
-  "git_commit": "ccd7d651",
+  "version": "1.2.2",
+  "build_date": "2026-12-13T18:15:09.445385",
+  "git_commit": "f7cabea2",
   "git_branch": "main",
-  "release_name": "v1.2.1 - lxml security fixes, dependency sweep, repaired security audit",
+  "release_name": "v1.2.2 - MusicBrainz TLS verification, repaired audit workflow, dependency sweep",
   "features": [
-    "Security: lxml 6.2.1 (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996)",
-    "Dependencies: uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless 5.1",
-    "CI: Unified Security Audit fixed (Trivy install, pip-audit/Safety/TruffleHog3/Semgrep flags)",
-    "Fix: year repair script reports MusicBrainz lookup failures separately"
+    "Security: MusicBrainz requests verify TLS certificates again",
+    "CI: Unified Security Audit GitLeaks install fixed",
+    "Dependencies: pydantic-settings 2.16.4, bcrypt 5.1.0, packaging 26.4; unused passlib removed",
+    "Not taken: SQLAlchemy 2.1 (deferred to v2.0); #650 multi-user login deferred to v2.0"
   ]
 }
