@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Dependencies: pydantic-settings 2.15.0 -> 2.16.4 (secrets-source hardening), bcrypt 5.1.0, packaging 26.4, ruby/setup-ruby 1.348.0 (supersedes #683, #685, #686, #687).
+- Not taken: SQLAlchemy 2.1.10 (#684, CI fails on 3.12) and passlib 1.9.6 (#682, unused package, different upstream fork).
+
 ## [1.2.1] - 2026-12-07
 
 Security and maintenance release: lxml security fixes, a dependency sweep, and a repaired security-audit workflow.

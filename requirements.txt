@@ -36,7 +36,7 @@ python-ffmpeg==2.0.12
 python-dateutil==4.0.0
 python-dotenv==1.2.4  # Security: CVE-2026-28684 symlink following arbitrary file overwrite fix
 pydantic==2.14.2
-pydantic-settings==2.15.0  # Security: GHSA-4xgf-cpjx-pc3j NestedSecretsSettingsSource symlink traversal fix
+pydantic-settings==2.16.4  # Security: GHSA-4xgf-cpjx-pc3j NestedSecretsSettingsSource symlink traversal fix
 marshmallow==4.3.1
 PyYAML==6.0.3
 
@@ -51,7 +51,7 @@ flower==2.2.0
 
 # Security
 werkzeug==3.1.9  # Security: CVE-2026-102598 safe_join() Windows device paths; earlier CVE-2026-21860, CVE-2026-27199
-bcrypt==5.0.0
+bcrypt==5.1.0
 cryptography>=50.0.2
 PyJWT==2.15.1  # Security: CVE-2026-101918 nested-payload DoS, CVE-2026-102275 OKP key mismatch bypass; earlier CVE-2026-32597, PYSEC-2026-175..179
 passlib==1.7.4
@@ -71,7 +71,7 @@ zeroconf==0.151.5
 # Version parsing - imported directly by src/services/api_versioning_service.py and
 # src/api/fastapi/versioning.py, and by kombu's redis transport (celery). kombu 5.7.0
 # no longer declares it, so it must be pinned here or the image crash-loops.
-packaging==26.3
+packaging==26.4
 
 # Monitoring and Logging
 prometheus-client==0.26.0
