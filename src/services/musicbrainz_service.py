@@ -112,18 +112,11 @@ class MusicBrainzService:
 
         try:
             logger.debug(f"Making MusicBrainz request to: {url} with params: {params}")
-            # Disable SSL verification for MusicBrainz due to certificate issues
-            # TODO: Investigate if MusicBrainz certificate issues are resolved and re-enable verify=True
-            # nosec B501 - SSL verification disabled due to known MusicBrainz API certificate issues
-            import urllib3
-
-            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
             response = requests.get(
                 url,
                 params=params,
                 headers=headers,
                 timeout=30,
-                verify=False,  # nosec B501
             )
             response.raise_for_status()
 

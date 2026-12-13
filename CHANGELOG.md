@@ -7,9 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-13
+
+Maintenance release: MusicBrainz TLS verification re-enabled, repaired security-audit workflow, weekly dependency sweep.
+
+### Security
+- MusicBrainz API requests verified TLS certificates as disabled (`verify=False`, flagged by Semgrep `disabled-cert-validation`) because of an old certificate problem. musicbrainz.org's certificate validates fine now, so verification is back on and the `urllib3.disable_warnings` call is gone. Covered by `tests/unit/test_musicbrainz_tls_verification.py`.
+
 ### Changed
 - Dependencies: pydantic-settings 2.15.0 -> 2.16.4 (secrets-source hardening), bcrypt 5.1.0, packaging 26.4, ruby/setup-ruby 1.348.0 (supersedes #683, #685, #686, #687).
-- Not taken: SQLAlchemy 2.1.10 (#684, CI fails on 3.12) and passlib 1.9.6 (#682, unused package, different upstream fork).
+- Removed the unused `passlib` dependency (nothing in `src/` imports it); closes #682 instead of bumping it.
+- Not taken: SQLAlchemy 2.1.10 (#684). CI fails on 3.11 and 3.12 (`greenlet` no longer installed by default), 2.1 changes ORM update/delete session-sync semantics, and 2.0.x still gets fixes. Dependabot is told to ignore the 2.1 minor version; revisit with v2.0.
+- #650 (users created with a password cannot log in) is deferred to v2.0.
+
+### Fixed
+- `Unified Security Audit` failed at "Install Secret Detection Tools" (2026-12-13): the unauthenticated GitHub API call that resolves the latest GitLeaks version came back empty, producing a 404 on `gitleaks__linux_x64.tar.gz`. It now uses an authenticated `gh api` call and fails with a clear message if the version cannot be resolved.
+
+### Triage
+- The 11 other open Semgrep alerts are false positives and are dismissed in GitHub: `avoid-sqlalchemy-text` on static SQL, hardcoded table lists, `information_schema` table names and validated identifiers; `use-defused-xml` on `export_formatters.py`, which only generates XML (XML import already uses `defusedxml`); `unvalidated-password` on `set_password`/`AuthService`, which validate strength before hashing.
 
 ## [1.2.1] - 2026-12-07
 
