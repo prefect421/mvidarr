@@ -109,10 +109,18 @@ jobs:
     # Secret Detection
     - name: Install Secret Detection Tools
       if: steps.scan-scope.outputs.scan_type == 'comprehensive' || steps.scan-scope.outputs.scan_type == 'secrets-only'
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
-        # Install GitLeaks - use latest version dynamically
-        GITLEAKS_VERSION=$(curl -s https://api.github.com/repos/gitleaks/gitleaks/releases/latest | grep '"tag_name"' | sed -E 's/.*"v([^"]+)".*/\1/')
-        wget -O gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/latest/download/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+        # Install GitLeaks - latest version, resolved with an authenticated API call.
+        # (The unauthenticated call is rate-limited on shared runners; an empty version
+        # produced a 404 on gitleaks__linux_x64.tar.gz and failed the whole audit.)
+        GITLEAKS_VERSION=$(gh api repos/gitleaks/gitleaks/releases/latest --jq '.tag_name' | sed 's/^v//')
+        if [ -z "$GITLEAKS_VERSION" ]; then
+          echo "::error::Could not resolve the latest GitLeaks version"
+          exit 1
+        fi
+        wget -O gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
         tar -xzf gitleaks.tar.gz
         chmod +x gitleaks
         sudo mv gitleaks /usr/local/bin/
