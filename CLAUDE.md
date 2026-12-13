@@ -214,10 +214,10 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
 
 ## Development Workflow
 
-### Current Phase: v1.2.1 - Released
+### Current Phase: v1.2.2 - Released
 
 #### Versioning Policy (Updated 2026-09-27)
-- **Current Version**: 1.2.1 (Released 2026-12-07; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
+- **Current Version**: 1.2.2 (Released 2026-12-13; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
 - **Next Version**: TBD (Planning)
 - **Versioning Standard**: SemVer 2.0.0
 - **Version Scheme**:
@@ -225,6 +225,14 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
   - **1.x.y**: Production-ready releases (current phase)
 
 #### Version History (Recent)
+- **v1.2.2** (2026-12-13): Maintenance — MusicBrainz TLS verification, repaired audit workflow, passlib removed (PRs #688, #690, #691; main `1745f005`)
+  - ✅ Security: `musicbrainz_service` used `verify=False`; musicbrainz.org's certificate validates, so verification is back on (test: `test_musicbrainz_tls_verification.py`). musicbrainz.org itself returns intermittent 503s (random, independent of `verify`), and `_make_request` does not retry
+  - ✅ `Unified Security Audit` failed again at "Install Secret Detection Tools": the unauthenticated GitHub API call that resolves the GitLeaks version came back empty (404 on `gitleaks__linux_x64.tar.gz`). Now uses `gh api` with `github.token` and fails loudly. Passed on dev and main after the fix
+  - ✅ Semgrep triage done: of 12 open alerts only `disabled-cert-validation` was real; the other 11 (text() on static SQL/validated names, XML export generation, password validation) were dismissed in GitHub as false positives with reasons
+  - ✅ Dependency sweep (#688): pydantic-settings 2.16.4, bcrypt 5.1.0, packaging 26.4, setup-ruby 1.348.0; unused `passlib` removed (#682 closed)
+  - ⚠️ Not taken: SQLAlchemy 2.1.10 (#684, closed; Dependabot told to ignore the 2.1 minor): CI fails on 3.11/3.12 (`greenlet` no longer installed by default) and 2.1 changes ORM update/delete session-sync semantics. Revisit with v2.0
+  - ⚠️ #650 (multi-user password login) moved to the v2.0 milestone by the maintainer's decision
+  - ⚠️ `main` merges still need admin bypass; the maintainer authorised it for this release. Verified: 1272 tests, prod-only venv `pip check`/pip-audit clean, local Docker :5001 healthy on 1.2.2 with no respawns. Prod rebuild is the maintainer's
 - **v1.2.1** (2026-12-07): Security + maintenance — lxml 6.2.1, dependency sweep, repaired Unified Security Audit (PRs #677, #678, #679)
   - ✅ Security: lxml 6.1.3 → 6.2.1 (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996; pip-audit did not flag either — found in the Dependabot PR body). Also uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless >=5.1.0.95, setup-ruby 1.346.0 (supersedes #671-#676)
   - ✅ `Unified Security Audit` had failed every scheduled run since 2026-12-01 (deprecated `apt-key` Trivy install). Behind it, pip-audit/Safety (`--requirement`), TruffleHog3 (`--max-depth`) and Semgrep (no SARIF) were silent no-ops hidden by `|| true`. All fixed; pip-audit now gates. Semgrep reports 12 findings, **not yet triaged**
@@ -600,7 +608,7 @@ youtube_download_engine.download_video(quality=format_string)
 - **Primary Development**: All changes must be pushed to the `dev` branch
 - **Main Branch**: Changes can only be made to `main` after approval on `dev`
 - **Feature Branches**: Create feature branches from `dev`, merge back to `dev`
-- **Current Version**: v1.2.1 (lxml security fixes, dependency sweep, repaired security audit)
+- **Current Version**: v1.2.2 (MusicBrainz TLS verification, repaired security audit, dependency sweep)
 - **Development Focus**: Stability, security
 - **Next Version**: TBD
 
@@ -700,7 +708,7 @@ All issues should be planned with the following attributes (fields on the [MVida
 Note: there is no separate "Release Slot" field — the board never got one built; `Milestone` is what actually designates the release window.
 
 ### Release Management
-- **Current Release**: Version 1.2.1 (2026-12-07) — see Version History above for details
+- **Current Release**: Version 1.2.2 (2026-12-13) — see Version History above for details
 - **Next Release**: TBD (Planning)
 - **Versioning**: Milestones correlate directly to version numbers
 - **Release Process**: Dev branch → Testing → Main branch → GitHub Release

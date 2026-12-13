@@ -22,16 +22,20 @@
 - **🔐 User Authentication** - Role-based access control with security features
 - **🎨 Advanced Theme System** - 6 built-in themes with export/import functionality
 
-## 🚀 **LATEST: v1.2.1 - Security Fixes and Dependency Sweep**
+## 🚀 **LATEST: v1.2.2 - MusicBrainz TLS Verification and Audit Fix**
 
-**Released**: December 7, 2026
+**Released**: December 13, 2026
 
-- **🔒 Security**: lxml 6.2.1 fixes two advisories (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996)
-- **📦 Dependencies**: uvicorn 0.55.0, python-multipart 0.0.34, redis 8.2.0, opencv-python-headless 5.1
-- **🛠️ CI**: the scheduled security audit works again (Trivy install and scanner flags fixed)
+- **🔒 Security**: MusicBrainz requests verify TLS certificates again (certificate checking had been switched off)
+- **🛠️ CI**: the scheduled security audit's GitLeaks install is fixed
+- **📦 Dependencies**: pydantic-settings 2.16.4, bcrypt 5.1.0, packaging 26.4; unused passlib removed
 - **📝 Behind a reverse proxy?** After rebuilding, make sure `TRUSTED_PROXY_HOSTS` is still set for your proxy. See [Troubleshooting](docs/TROUBLESHOOTING.md).
 
-📜 **[View the full changelog](CHANGELOG.md)** for v1.2.1's complete notes and every earlier release.
+📜 **[View the full changelog](CHANGELOG.md)** for v1.2.2's complete notes and every earlier release.
+
+## 🚀 Previous: v1.2.1 - Security Fixes and Dependency Sweep
+
+**Released**: December 7, 2026 — lxml 6.2.1 (GHSA-23p9-v872-36p9, GHSA-59qx-3jjv-x996), dependency sweep, repaired Unified Security Audit.
 
 ## 🚀 Previous: v1.2.0 - Phone Menu, Play-Click Fix, Thumbnail Search
 
