@@ -46,7 +46,7 @@ lxml==6.2.1  # Security: GHSA-23p9-v872-36p9 CDATA heap read fix, GHSA-59qx-3jjv
 
 # Background Tasks
 celery==5.6.3
-redis==8.2.0
+redis==8.2.1
 flower==2.2.0
 
 # Security
