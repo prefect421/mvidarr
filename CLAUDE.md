@@ -214,10 +214,10 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
 
 ## Development Workflow
 
-### Current Phase: v1.2.2 - Released
+### Current Phase: v1.2.3 - Released
 
 #### Versioning Policy (Updated 2026-09-27)
-- **Current Version**: 1.2.2 (Released 2026-12-13; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
+- **Current Version**: 1.2.3 (Released 2026-12-20; prod to be upgraded manually by the maintainer; v1.1.6 remains a bad image, skip it)
 - **Next Version**: TBD (Planning)
 - **Versioning Standard**: SemVer 2.0.0
 - **Version Scheme**:
@@ -225,6 +225,9 @@ curl -X POST http://localhost:5001/api/videos/123/extract-ffmpeg-metadata
   - **1.x.y**: Production-ready releases (current phase)
 
 #### Version History (Recent)
+- **v1.2.3** (2026-12-20): Dependency sweep — aiohttp 3.14.5, redis 8.2.1, marshmallow 4.4.0, pytest 9.2.0, imagehash 5.0.3, setup-ruby 1.349.0 (PRs #698, #699; Dependabot #692-#697 closed as superseded)
+  - ✅ No CVEs, no open alerts, pip-audit clean; the only open issue is #650 (v2.0)
+  - ✅ Verified: 1246 unit tests, prod-only venv `pip check` clean, local Docker :5001 healthy on 1.2.3 with no respawns. `main` merge used admin bypass (authorised). Prod rebuild is the maintainer's
 - **v1.2.2** (2026-12-13): Maintenance — MusicBrainz TLS verification, repaired audit workflow, passlib removed (PRs #688, #690, #691; main `1745f005`)
   - ✅ Security: `musicbrainz_service` used `verify=False`; musicbrainz.org's certificate validates, so verification is back on (test: `test_musicbrainz_tls_verification.py`). musicbrainz.org itself returns intermittent 503s (random, independent of `verify`), and `_make_request` does not retry
   - ✅ `Unified Security Audit` failed again at "Install Secret Detection Tools": the unauthenticated GitHub API call that resolves the GitLeaks version came back empty (404 on `gitleaks__linux_x64.tar.gz`). Now uses `gh api` with `github.token` and fails loudly. Passed on dev and main after the fix
@@ -608,7 +611,7 @@ youtube_download_engine.download_video(quality=format_string)
 - **Primary Development**: All changes must be pushed to the `dev` branch
 - **Main Branch**: Changes can only be made to `main` after approval on `dev`
 - **Feature Branches**: Create feature branches from `dev`, merge back to `dev`
-- **Current Version**: v1.2.2 (MusicBrainz TLS verification, repaired security audit, dependency sweep)
+- **Current Version**: v1.2.3 (dependency sweep: aiohttp 3.14.5, redis 8.2.1, marshmallow 4.4.0)
 - **Development Focus**: Stability, security
 - **Next Version**: TBD
 
@@ -708,7 +711,7 @@ All issues should be planned with the following attributes (fields on the [MVida
 Note: there is no separate "Release Slot" field — the board never got one built; `Milestone` is what actually designates the release window.
 
 ### Release Management
-- **Current Release**: Version 1.2.2 (2026-12-13) — see Version History above for details
+- **Current Release**: Version 1.2.3 (2026-12-20) — see Version History above for details
 - **Next Release**: TBD (Planning)
 - **Versioning**: Milestones correlate directly to version numbers
 - **Release Process**: Dev branch → Testing → Main branch → GitHub Release

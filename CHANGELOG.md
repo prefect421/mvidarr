@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-20
+
+Maintenance release: weekly dependency sweep (PR #698, supersedes #692-#697). No CVEs; pip-audit clean.
+
+### Changed
+- aiohttp 3.14.4 → 3.14.5 (WebSocket control-frame bug fix), redis 8.2.0 → 8.2.1, marshmallow 4.3.1 → 4.4.0
+- Dev/CI: pytest 9.2.0, imagehash 5.0.3 (only used by a disabled visual test), ruby/setup-ruby 1.349.0
+
 ## [1.2.2] - 2026-12-13
 
 Maintenance release: MusicBrainz TLS verification re-enabled, repaired security-audit workflow, weekly dependency sweep.

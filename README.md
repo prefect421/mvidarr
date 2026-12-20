@@ -22,7 +22,16 @@
 - **🔐 User Authentication** - Role-based access control with security features
 - **🎨 Advanced Theme System** - 6 built-in themes with export/import functionality
 
-## 🚀 **LATEST: v1.2.2 - MusicBrainz TLS Verification and Audit Fix**
+## 🚀 **LATEST: v1.2.3 - Dependency Sweep**
+
+**Released**: December 20, 2026
+
+- **📦 Dependencies**: aiohttp 3.14.5, redis 8.2.1, marshmallow 4.4.0 (dev: pytest 9.2.0, imagehash 5.0.3). No CVEs; pip-audit clean.
+- **📝 Behind a reverse proxy?** After rebuilding, make sure `TRUSTED_PROXY_HOSTS` is still set for your proxy. See [Troubleshooting](docs/TROUBLESHOOTING.md).
+
+📜 **[View the full changelog](CHANGELOG.md)** for v1.2.3's complete notes and every earlier release.
+
+## 🚀 Previous: v1.2.2 - MusicBrainz TLS Verification and Audit Fix
 
 **Released**: December 13, 2026
 
@@ -30,8 +39,6 @@
 - **🛠️ CI**: the scheduled security audit's GitLeaks install is fixed
 - **📦 Dependencies**: pydantic-settings 2.16.4, bcrypt 5.1.0, packaging 26.4; unused passlib removed
 - **📝 Behind a reverse proxy?** After rebuilding, make sure `TRUSTED_PROXY_HOSTS` is still set for your proxy. See [Troubleshooting](docs/TROUBLESHOOTING.md).
-
-📜 **[View the full changelog](CHANGELOG.md)** for v1.2.2's complete notes and every earlier release.
 
 ## 🚀 Previous: v1.2.1 - Security Fixes and Dependency Sweep
 
