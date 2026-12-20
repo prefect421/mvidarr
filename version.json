@@ -1,13 +1,12 @@
 {
-  "version": "1.2.2",
-  "build_date": "2026-12-13T18:15:09.445385",
-  "git_commit": "f7cabea2",
+  "version": "1.2.3",
+  "build_date": "2026-12-20T16:45:04.457462",
+  "git_commit": "f6949f1d",
   "git_branch": "main",
-  "release_name": "v1.2.2 - MusicBrainz TLS verification, repaired audit workflow, dependency sweep",
+  "release_name": "v1.2.3 - Dependency sweep (aiohttp 3.14.5, redis 8.2.1, marshmallow 4.4.0)",
   "features": [
-    "Security: MusicBrainz requests verify TLS certificates again",
-    "CI: Unified Security Audit GitLeaks install fixed",
-    "Dependencies: pydantic-settings 2.16.4, bcrypt 5.1.0, packaging 26.4; unused passlib removed",
-    "Not taken: SQLAlchemy 2.1 (deferred to v2.0); #650 multi-user login deferred to v2.0"
+    "Dependencies: aiohttp 3.14.5, redis 8.2.1, marshmallow 4.4.0",
+    "Dev: pytest 9.2.0, imagehash 5.0.3; CI: setup-ruby 1.349.0",
+    "No CVEs; pip-audit clean on all requirements files"
   ]
 }
