@@ -19,7 +19,7 @@ pydantic==2.14.2
 pydantic-settings==2.16.4  # Security: GHSA-4xgf-cpjx-pc3j fix
 
 # HTTP client for async requests
-httpx==0.28.1
+httpx==0.29.0
 
 # Database - Async Support
 sqlalchemy[asyncio]>=2.0.52
