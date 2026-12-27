@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- urllib3 2.8.0 → 2.8.1 (fixes proxy-header disclosure through tunnels, multi-member gzip memory exhaustion, negative chunk-size DoS; all High per upstream notes)
+
+### Changed
+- Weekly Dependabot sweep (supersedes #700-#704): httpx 0.29.0 (drops Python 3.9 only), pydantic 2.14.4, pyotp 2.12.5, starlette >=1.11.2 (route-matching backtracking fix)
+
 ## [1.2.3] - 2026-12-20
 
 Maintenance release: weekly dependency sweep (PR #698, supersedes #692-#697). No CVEs; pip-audit clean.
