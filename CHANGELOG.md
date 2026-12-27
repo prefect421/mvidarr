@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Pillow CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9, ImageMath `INT32_MIN / -1` crash; Dependabot #129/#130, code scan #149): no patched release exists (13.0.0 is latest). MVidarr never calls `ImageMath`, so it is not reachable; the CI audit ignores this one ID until Pillow ships a fix (remove `--ignore-vuln` in `unified-security.yml` then)
+- docutils 0.22.4 CVE-2026-144963/144966 (dev-only, via sphinx): not fixable, 0.23.1 conflicts with sphinx 9.1.0 / sphinx-rtd-theme 3.1.0 (`docutils<0.23`) and sphinx 9.2 needs Python 3.13. Not in the Docker image
+- urllib3 2.8.0 → 2.8.1 (fixes proxy-header disclosure through tunnels, multi-member gzip memory exhaustion, negative chunk-size DoS; all High per upstream notes)
+
+### Fixed
+- `Unified Security Audit`: the Semgrep step is skipped when an earlier gating step fails, so no SARIF was produced and GitHub reported a code scanning "configuration error". It now runs unless cancelled
+
+### Changed
+- Weekly Dependabot sweep (supersedes #700-#704): httpx 0.29.0 (drops Python 3.9 only), pydantic 2.14.4, pyotp 2.12.5, starlette >=1.11.2 (route-matching backtracking fix)
+
 ## [1.2.3] - 2026-12-20
 
 Maintenance release: weekly dependency sweep (PR #698, supersedes #692-#697). No CVEs; pip-audit clean.
